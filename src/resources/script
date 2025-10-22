@@ -1,0 +1,202 @@
+-- ============================================================================
+-- EEMS DATABASE SCHEMA - POSTGRESQL VERSION
+-- ============================================================================
+
+-- Drop existing tables (in reverse order due to foreign keys)
+DROP TABLE IF EXISTS Project_Client CASCADE;
+DROP TABLE IF EXISTS Employee_Project CASCADE;
+DROP TABLE IF EXISTS Project_Department CASCADE;
+DROP TABLE IF EXISTS Employee CASCADE;
+DROP TABLE IF EXISTS Project CASCADE;
+DROP TABLE IF EXISTS Client CASCADE;
+DROP TABLE IF EXISTS Department CASCADE;
+
+-- ============================================================================
+-- TABLE 1: Department
+-- ============================================================================
+CREATE TABLE Department (
+    department_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    location VARCHAR(100) NOT NULL,
+    annual_budget NUMERIC(15, 2) NOT NULL CHECK (annual_budget >= 0)
+);
+
+-- ============================================================================
+-- TABLE 2: Employee
+-- ============================================================================
+CREATE TABLE Employee (
+    employee_id SERIAL PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    title VARCHAR(50) NOT NULL,
+    hire_date DATE NOT NULL,
+    salary NUMERIC(10, 2) NOT NULL CHECK (salary >= 0),
+    department_id INT NOT NULL,
+    FOREIGN KEY (department_id) REFERENCES Department(department_id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
+
+-- ============================================================================
+-- TABLE 3: Project
+-- ============================================================================
+CREATE TABLE Project (
+    project_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    description TEXT,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    budget NUMERIC(15, 2) NOT NULL CHECK (budget >= 0),
+    status VARCHAR(20) NOT NULL DEFAULT 'Active',
+    CHECK (end_date >= start_date),
+    CHECK (status IN ('Active', 'Completed', 'On Hold', 'Cancelled'))
+);
+
+-- ============================================================================
+-- TABLE 4: Client
+-- ============================================================================
+CREATE TABLE Client (
+    client_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    industry VARCHAR(100) NOT NULL,
+    contact_person VARCHAR(100) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    email VARCHAR(100) NOT NULL
+);
+
+-- ============================================================================
+-- JUNCTION TABLE 1: Employee_Project (Many-to-Many)
+-- ============================================================================
+CREATE TABLE Employee_Project (
+    employee_id INT NOT NULL,
+    project_id INT NOT NULL,
+    time_allocation_percentage INT NOT NULL CHECK (time_allocation_percentage BETWEEN 1 AND 100),
+    PRIMARY KEY (employee_id, project_id),
+    FOREIGN KEY (employee_id) REFERENCES Employee(employee_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (project_id) REFERENCES Project(project_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- ============================================================================
+-- JUNCTION TABLE 2: Project_Department (Many-to-Many)
+-- ============================================================================
+CREATE TABLE Project_Department (
+    project_id INT NOT NULL,
+    department_id INT NOT NULL,
+    PRIMARY KEY (project_id, department_id),
+    FOREIGN KEY (project_id) REFERENCES Project(project_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (department_id) REFERENCES Department(department_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- ============================================================================
+-- JUNCTION TABLE 3: Project_Client (Many-to-Many)
+-- ============================================================================
+CREATE TABLE Project_Client (
+    project_id INT NOT NULL,
+    client_id INT NOT NULL,
+    PRIMARY KEY (project_id, client_id),
+    FOREIGN KEY (project_id) REFERENCES Project(project_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (client_id) REFERENCES Client(client_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- ============================================================================
+-- SAMPLE DATA INSERTION
+-- ============================================================================
+
+-- Insert Departments
+INSERT INTO Department (name, location, annual_budget) VALUES
+('Information Technology', 'Building A, New York', 5000000.00),
+('Human Resources', 'Building B, Chicago', 1500000.00),
+('Finance', 'Building C, San Francisco', 3000000.00),
+('Marketing', 'Building D, Los Angeles', 2500000.00),
+('Operations', 'Building E, Boston', 4000000.00);
+
+-- Insert Employees
+INSERT INTO Employee (full_name, title, hire_date, salary, department_id) VALUES
+('John Smith', 'Senior Manager', '2020-01-15', 95000.00, 1),
+('Sarah Johnson', 'HR Specialist', '2021-03-20', 65000.00, 2),
+('Michael Brown', 'Financial Analyst', '2019-07-10', 75000.00, 3),
+('Emily Davis', 'Marketing Director', '2018-05-25', 88000.00, 4),
+('David Wilson', 'Operations Manager', '2020-11-30', 82000.00, 5),
+('Lisa Anderson', 'Software Engineer', '2021-06-15', 78000.00, 1),
+('Robert Taylor', 'Recruiter', '2022-02-10', 58000.00, 2),
+('Jennifer Martinez', 'Accountant', '2020-09-05', 68000.00, 3),
+('James Thomas', 'Content Writer', '2021-11-20', 55000.00, 4),
+('Patricia Garcia', 'Logistics Coordinator', '2019-12-12', 62000.00, 5);
+
+-- Insert Projects
+INSERT INTO Project (name, description, start_date, end_date, budget, status) VALUES
+('Cloud Migration', 'Migrate all systems to AWS cloud infrastructure', '2024-01-01', '2024-12-31', 800000.00, 'Active'),
+('Employee Portal', 'Develop internal employee self-service portal', '2024-02-15', '2024-08-15', 350000.00, 'Active'),
+('Financial Audit System', 'Automate quarterly financial audits', '2023-10-01', '2024-03-31', 500000.00, 'Active'),
+('Brand Refresh Campaign', 'Complete company rebranding initiative', '2024-03-01', '2024-09-30', 600000.00, 'Active'),
+('Supply Chain Optimization', 'Streamline logistics and inventory', '2023-11-15', '2024-05-15', 450000.00, 'Active');
+
+-- Insert Clients
+INSERT INTO Client (name, industry, contact_person, phone, email) VALUES
+('Tech Solutions Inc', 'Technology', 'Alice Cooper', '555-0101', 'alice@techsolutions.com'),
+('Global Finance Corp', 'Finance', 'Bob Miller', '555-0102', 'bob@globalfinance.com'),
+('Retail Masters LLC', 'Retail', 'Carol White', '555-0103', 'carol@retailmasters.com'),
+('Healthcare Plus', 'Healthcare', 'Daniel Lee', '555-0104', 'daniel@healthcareplus.com'),
+('Manufacturing Pro', 'Manufacturing', 'Eva Green', '555-0105', 'eva@manufacturingpro.com');
+
+-- Insert Employee_Project
+INSERT INTO Employee_Project (employee_id, project_id, time_allocation_percentage) VALUES
+(1, 1, 50),
+(1, 2, 30),
+(6, 1, 80),
+(2, 2, 40),
+(3, 3, 60),
+(4, 4, 70),
+(5, 5, 50),
+(7, 2, 30),
+(8, 3, 80),
+(9, 4, 60),
+(10, 5, 70);
+
+-- Insert Project_Department
+INSERT INTO Project_Department (project_id, department_id) VALUES
+(1, 1),
+(2, 1),
+(2, 2),
+(3, 3),
+(4, 4),
+(5, 5);
+
+-- Insert Project_Client
+INSERT INTO Project_Client (project_id, client_id) VALUES
+(1, 1),
+(2, 1),
+(2, 4),
+(3, 2),
+(4, 3),
+(5, 5);
+
+-- ============================================================================
+-- VERIFY DATA
+-- ============================================================================
+
+-- Check all tables
+SELECT 'Departments' as table_name, COUNT(*) as count FROM Department
+UNION ALL
+SELECT 'Employees', COUNT(*) FROM Employee
+UNION ALL
+SELECT 'Projects', COUNT(*) FROM Project
+UNION ALL
+SELECT 'Clients', COUNT(*) FROM Client
+UNION ALL
+SELECT 'Employee_Project', COUNT(*) FROM Employee_Project
+UNION ALL
+SELECT 'Project_Department', COUNT(*) FROM Project_Department
+UNION ALL
+SELECT 'Project_Client', COUNT(*) FROM Project_Client;
