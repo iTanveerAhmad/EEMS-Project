@@ -5,7 +5,6 @@ import com.exception.DatabaseException;
 import com.service.BusinessLogicService;
 import com.domain.*;
 import java.time.LocalDate;
-import java.sql.SQLException;
 import java.util.List;
 
 public class Main {

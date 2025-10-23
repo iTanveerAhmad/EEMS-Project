@@ -8,6 +8,7 @@ import com.service.DepartmentService;
 import java.util.Optional;
 
 public class DepartmentController {
+
     private DepartmentService service = new DepartmentService();
 
     public void createDepartment(String name, String location, double budget) {
