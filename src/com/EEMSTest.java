@@ -25,18 +25,18 @@ public class EEMSTest {
         try {
             // Assign employee to project
             empProjRepo.assignEmployeeToProject(1, 1, 50);
-            System.out.println("✓ Employee assigned to project");
+            System.out.println("Employee assigned to project");
 
             // Get time allocation
             int allocation = empProjRepo.getTimeAllocation(1, 1);
-            System.out.println("✓ Time allocation: " + allocation + "%");
+            System.out.println("Time allocation: " + allocation + "%");
 
             // Update time allocation
             empProjRepo.updateTimeAllocation(1, 1, 60);
-            System.out.println("✓ Time allocation updated");
+            System.out.println("Time allocation updated");
 
         } catch (SQLException e) {
-            System.err.println("✗ Error: " + e.getMessage());
+            System.err.println("Error: " + e.getMessage());
         }
     }
 
@@ -63,7 +63,7 @@ public class EEMSTest {
             System.out.println("\nTask 4: Transfer Employee");
             service.transferEmployeeToDepartment(3, 2);
 
-            System.out.println("\n✓ All tasks completed successfully!");
+            System.out.println("\nAll tasks completed successfully!");
 
         } catch (EmployeeException | DepartmentException e) {
             throw new RuntimeException(e);
